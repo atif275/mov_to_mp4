@@ -61,9 +61,9 @@ Desktop.ini
 *.sw?
 
 # Miscellaneous
-**/videos/
+# **/videos/
 **/*.tgz
-**/package-lock.json
+# **/package-lock.json
 **/yarn.lock
 **/pnpm-lock.yaml
 

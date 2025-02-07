@@ -71,35 +71,34 @@ io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
   socket.on('convert', async (fileName: string) => {
-    try {
-      const inputPath = path.join(__dirname, '..', '..', 'videos', fileName);
-      const outputFileName = `${nanoid()}.mp4`;
-      const outputPath = path.join(__dirname, '..', '..', 'videos', outputFileName);
+  try {
+    const inputPath = path.join(__dirname, '..', '..', 'videos', fileName);
+    const outputFileName = `${nanoid()}.mp4`;
+    const outputPath = path.join(__dirname, '..', '..', 'videos', outputFileName);
 
-      // Ensure input file exists
-      if (!fs.existsSync(inputPath)) {
-        socket.emit('video', 'Input file does not exist.');
-        return;
-      }
-
-      // Convert .mov to .mp4 using ffmpeg
-      ffmpeg(inputPath)
-        .output(outputPath)
-        .on('end', () => {
-          const fileUrl = `http://localhost:${PORT}/videos/${outputFileName}`;
-          socket.emit('video', fileUrl);
-          console.log(`Conversion complete: ${outputFileName}`);
-        })
-        .on('error', (err: Error) => {
-          console.error('Error during conversion:', err.message);
-          socket.emit('video', 'Conversion failed.');
-        })
-        .run();
-    } catch (error) {
-      console.error('Error handling convert event:', error);
-      socket.emit('video', 'An error occurred during conversion.');
+    if (!fs.existsSync(inputPath)) {
+      socket.emit('video', 'Input file does not exist.');
+      return;
     }
-  });
+
+    ffmpeg(inputPath)
+      .output(outputPath)
+      .on('end', () => {
+        const fileUrl = `http://localhost/videos/${outputFileName}`; // Use NGINX path
+        socket.emit('video', fileUrl);
+        console.log(`Conversion complete: ${outputFileName}`);
+      })
+      .on('error', (err: Error) => {
+        console.error('Error during conversion:', err.message);
+        socket.emit('video', 'Conversion failed.');
+      })
+      .run();
+  } catch (error) {
+    console.error('Error handling convert event:', error);
+    socket.emit('video', 'An error occurred during conversion.');
+  }
+});
+
 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);

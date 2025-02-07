@@ -1,0 +1,32 @@
+services:
+  server:
+    build: .
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./server:/app/server
+      - ./videos:/app/videos
+    environment:
+      - NODE_ENV=production
+
+  client:
+    build: ./client
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - server
+    environment:
+      - NODE_ENV=development
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./videos:/usr/share/nginx/html/videos
+    depends_on:
+      - server  # ✅ Keep only this dependency
