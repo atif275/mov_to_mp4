@@ -20,6 +20,7 @@ WORKDIR /app/server
 
 # Enable Alpine Community Repository & Install ffmpeg
 
+
 # Expose port for Socket.io server
 EXPOSE 3002
 
